@@ -206,13 +206,112 @@ function ClaudeTab({ data }) {
   );
 }
 
+// ─── Codex Tab ────────────────────────────────────────────────
+function CodexTab({ data }) {
+  if (!data || data.error) {
+    return (
+      <div className="empty-state">
+        <h3>⚠️ Codex Data Unavailable</h3>
+        <p>{data?.error || 'No Codex logs found.'} Install with <code>npm install -g @openai/codex</code></p>
+      </div>
+    );
+  }
+
+  const daily = data.daily || [];
+  const recent = daily.slice(-14).reverse(); // Last 14 days, newest first
+
+  const totalCost = data.totals?.costUSD || daily.reduce((sum, d) => sum + (d.costUSD || 0), 0);
+  const totalTokens = data.totals?.totalTokens || daily.reduce((sum, d) => sum + (d.totalTokens || 0), 0);
+  const allModels = [...new Set(daily.flatMap(d => Object.keys(d.models || {})))];
+
+  return (
+    <>
+      {/* Summary metrics */}
+      <div className="overview-grid" style={{ marginBottom: 24 }}>
+        <motion.div className="metric-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0 }}>
+          <div className="label">Total Spend</div>
+          <div className="value" style={{ color: '#10b981' }}>{fmtCost(totalCost)}</div>
+          <div className="sub">Across {daily.length} days tracked</div>
+        </motion.div>
+        <motion.div className="metric-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+          <div className="label">Total Tokens</div>
+          <div className="value">{fmtTokens(totalTokens)}</div>
+          <div className="sub">Input + Output + Cache</div>
+        </motion.div>
+        <motion.div className="metric-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+          <div className="label">Models Used</div>
+          <div className="value">{allModels.length}</div>
+          <div className="sub">{allModels.slice(0, 3).join(', ')}{allModels.length > 3 ? '...' : ''}</div>
+        </motion.div>
+      </div>
+
+      {/* Daily breakdown table */}
+      <motion.div 
+        className="card codex" 
+        style={{ gridColumn: '1 / -1' }}
+        initial={{ opacity: 0, y: 10 }} 
+        animate={{ opacity: 1, y: 0 }} 
+        transition={{ delay: 0.15 }}
+      >
+        <h3 style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <BarChart3 size={18} />
+          Daily Token Usage (Last 14 days)
+        </h3>
+        {recent.length === 0 ? (
+          <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>No usage data yet</p>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table className="daily-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Input</th>
+                  <th>Output</th>
+                  <th>Cache Hit</th>
+                  <th>Total</th>
+                  <th>Cost</th>
+                  <th>Models</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.map((day) => (
+                  <tr key={day.date}>
+                    <td style={{ fontWeight: 600 }}>{day.date}</td>
+                    <td>{fmtTokens(day.inputTokens)}</td>
+                    <td>{fmtTokens(day.outputTokens)}</td>
+                    <td>{fmtTokens(day.cachedInputTokens)}</td>
+                    <td style={{ fontWeight: 600 }}>{fmtTokens(day.totalTokens)}</td>
+                    <td className="cost codex">{fmtCost(day.costUSD)}</td>
+                    <td>
+                      <div className="models-cell">
+                        {Object.keys(day.models || {}).map(m => (
+                          <span key={m} className="model-tag codex">{m}</span>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </motion.div>
+    </>
+  );
+}
+
 // ─── Overview Tab ─────────────────────────────────────────────
-function OverviewTab({ antigravity, claude }) {
+function OverviewTab({ antigravity, claude, codex }) {
   const agModels = antigravity?.models?.length || 0;
   const agHealthy = antigravity?.models?.filter(m => !m.isExhausted).length || 0;
+  
   const claudeDays = claude?.daily?.length || 0;
   const claudeCost = claude?.daily?.reduce((sum, d) => sum + (d.totalCost || 0), 0) || 0;
   const claudeTokens = claude?.daily?.reduce((sum, d) => sum + (d.totalTokens || 0), 0) || 0;
+
+  const codexDays = codex?.daily?.length || 0;
+  const codexCost = codex?.totals?.costUSD || codex?.daily?.reduce((sum, d) => sum + (d.costUSD || 0), 0) || 0;
+  const codexTokens = codex?.totals?.totalTokens || codex?.daily?.reduce((sum, d) => sum + (d.totalTokens || 0), 0) || 0;
 
   return (
     <div className="overview-grid">
@@ -246,8 +345,21 @@ function OverviewTab({ antigravity, claude }) {
         <div className="sub">Input + Output + Cache</div>
       </motion.div>
 
+      {/* Codex summary */}
+      <motion.div className="metric-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+        <div className="label">⚡ Codex Total Spend</div>
+        <div className="value" style={{ color: '#10b981' }}>{fmtCost(codexCost)}</div>
+        <div className="sub">{codexDays} days of usage tracked</div>
+      </motion.div>
+
+      <motion.div className="metric-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+        <div className="label">⚡ Codex Total Tokens</div>
+        <div className="value" style={{ color: '#10b981' }}>{fmtTokens(codexTokens)}</div>
+        <div className="sub">Input + Output + Cache</div>
+      </motion.div>
+
       {/* Connection status */}
-      <motion.div className="metric-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} style={{ gridColumn: '1 / -1' }}>
+      <motion.div className="metric-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} style={{ gridColumn: '1 / -1' }}>
         <div className="label" style={{ marginBottom: 12 }}>Provider Status</div>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <span className={`status-badge ${antigravity && !antigravity.error ? 'healthy' : 'error'}`}>
@@ -255,6 +367,9 @@ function OverviewTab({ antigravity, claude }) {
           </span>
           <span className={`status-badge ${claude && !claude.error ? 'healthy' : 'error'}`}>
             {claude && !claude.error ? '✓' : '✕'} Claude Code (ccusage)
+          </span>
+          <span className={`status-badge ${codex && !codex.error ? 'healthy' : 'error'}`}>
+            {codex && !codex.error ? '✓' : '✕'} OpenAI Codex (@ccusage/codex)
           </span>
         </div>
       </motion.div>
@@ -266,6 +381,7 @@ function OverviewTab({ antigravity, claude }) {
 export default function App() {
   const [antigravity, setAntigravity] = useState(null);
   const [claude, setClaude] = useState(null);
+  const [codex, setCodex] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [lastUpdated, setLastUpdated] = useState(null);
@@ -277,6 +393,7 @@ export default function App() {
       const data = await res.json();
       setAntigravity(data.antigravity);
       setClaude(data.claude);
+      setCodex(data.codex);
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Fetch error:', err);
@@ -304,6 +421,7 @@ export default function App() {
     { id: 'overview', label: 'Overview', icon: <Activity size={16} /> },
     { id: 'antigravity', label: 'Antigravity', icon: <Zap size={16} /> },
     { id: 'claude', label: 'Claude Code', icon: <Cpu size={16} /> },
+    { id: 'codex', label: 'Codex', icon: <DollarSign size={16} /> },
   ];
 
   return (
@@ -352,9 +470,10 @@ export default function App() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
           >
-            {activeTab === 'overview' && <OverviewTab antigravity={antigravity} claude={claude} />}
+            {activeTab === 'overview' && <OverviewTab antigravity={antigravity} claude={claude} codex={codex} />}
             {activeTab === 'antigravity' && <AntigravityTab data={antigravity} />}
             {activeTab === 'claude' && <ClaudeTab data={claude} />}
+            {activeTab === 'codex' && <CodexTab data={codex} />}
           </motion.div>
         </AnimatePresence>
 
@@ -364,6 +483,8 @@ export default function App() {
             <a href="https://github.com/skainguyen1412/antigravity-usage" target="_blank" rel="noreferrer">antigravity-usage</a>
             {' · '}
             <a href="https://github.com/ryoppippi/ccusage" target="_blank" rel="noreferrer">ccusage</a>
+            {' · '}
+            <a href="https://github.com/ryoppippi/ccusage/tree/main/packages/codex" target="_blank" rel="noreferrer">@ccusage/codex</a>
             {' · '}
             Inspired by <a href="https://github.com/ryoppippi/ccusage" target="_blank" rel="noreferrer">ryoppippi</a>
           </p>

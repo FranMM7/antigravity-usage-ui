@@ -47,6 +47,17 @@ app.get('/api/claude', async (req, res) => {
   }
 });
 
+// Codex usage endpoint (via @ccusage/codex)
+app.get('/api/codex', async (req, res) => {
+  try {
+    const data = await runCli('npx @ccusage/codex@latest --json', 60000);
+    res.json(data);
+  } catch (err) {
+    console.error('codex error:', err.message);
+    res.status(500).json({ error: err.message, provider: 'codex' });
+  }
+});
+
 // Unified endpoint - fetch all providers at once
 app.get('/api/all', async (req, res) => {
   const results = {};
@@ -65,6 +76,13 @@ app.get('/api/all', async (req, res) => {
     results.claude = { error: err.message };
   }
 
+  // Codex
+  try {
+    results.codex = await runCli('npx @ccusage/codex@latest --json', 60000);
+  } catch (err) {
+    results.codex = { error: err.message };
+  }
+
   res.json(results);
 });
 
@@ -73,5 +91,6 @@ app.listen(port, () => {
   console.log(`   Endpoints:`);
   console.log(`   GET /api/antigravity  — Antigravity quota`);
   console.log(`   GET /api/claude       — Claude Code token usage`);
+  console.log(`   GET /api/codex        — OpenAI Codex token usage`);
   console.log(`   GET /api/all          — All providers combined`);
 });

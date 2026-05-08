@@ -2,6 +2,15 @@
 
 All notable changes to the **AI Usage Dashboard** will be documented in this file.
 
+## [0.4.0] - 2026-05-08
+
+### Added
+- **Codex Support**: Integrated [@ccusage/codex](https://github.com/ryoppippi/ccusage/tree/main/packages/codex) to track OpenAI Codex usage, tokens, and costs.
+- **Unified Overview**: Added Codex metrics (spend and tokens) to the main dashboard summary.
+- **Codex Tab**: Dedicated tab for Codex usage with daily breakdown tables and model tags.
+- **Provider Status**: New status indicator for Codex connectivity in the Overview tab.
+- **OpenAI Branding**: Added emerald/teal accent colors for Codex/OpenAI related elements.
+
 ## [0.3.0] - 2026-05-07
 
 ### Added

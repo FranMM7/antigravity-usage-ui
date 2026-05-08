@@ -8,10 +8,12 @@ A premium, unified web dashboard to track usage and costs across **all your AI c
 |:--|:--|:--|
 | **Antigravity** | [antigravity-usage](https://github.com/skainguyen1412/antigravity-usage) by **skainguyen1412** | Model quota, reset timers, prompt credits |
 | **Claude Code** | [ccusage](https://github.com/ryoppippi/ccusage) by **ryoppippi** | Daily token usage, cost estimates, model breakdown |
+| **Codex** | [@ccusage/codex](https://github.com/ryoppippi/ccusage/tree/main/packages/codex) by **ryoppippi** | OpenAI Codex token usage, costs, model breakdown |
 
 ### 🎗️ Honorable Mentions
 - **[antigravity-usage](https://github.com/skainguyen1412/antigravity-usage)** — The core CLI tool that powers the Antigravity integration. Created by **skainguyen1412**.
-- **[ccusage](https://github.com/ryoppippi/ccusage)** — The original and widely-adopted Claude Code usage analyzer (13.9k+ ⭐). Created by **ryoppippi**. This tool also inspired the creation of `antigravity-usage`.
+- **[ccusage](https://github.com/ryoppippi/ccusage)** — The original and widely-adopted Claude Code usage analyzer. Created by **ryoppippi**.
+- **[@ccusage/codex](https://github.com/ryoppippi/ccusage/tree/main/packages/codex)** — The OpenAI Codex usage analyzer. Created by **ryoppippi**.
 
 ## 🛠️ How it Works
 ```
@@ -53,6 +55,7 @@ npm install -g antigravity-usage   # Antigravity quota tracking
 ## 🔐 Authentication
 - **Antigravity**: Automatically connects to your IDE session or uses tokens from `antigravity-usage login`
 - **Claude Code**: Reads local JSONL log files from your machine (no login needed)
+- **Codex**: Reads local JSONL log files from your machine (no login needed)
 
 ## 📝 License
 MIT

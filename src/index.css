@@ -158,6 +158,9 @@ body {
 .tab-btn.active[data-tab="claude"] {
   background: var(--claude-gradient);
 }
+.tab-btn.active[data-tab="codex"] {
+  background: var(--openai-gradient);
+}
 .tab-btn.active[data-tab="overview"] {
   background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
 }
@@ -171,6 +174,7 @@ body {
 
 .tab-dot.antigravity { background: var(--antigravity-primary); }
 .tab-dot.claude { background: var(--claude-primary); }
+.tab-dot.codex { background: var(--openai-primary); }
 
 /* Status badge */
 .status-badge {
@@ -247,6 +251,7 @@ body {
 
 .card.antigravity::before { background: var(--antigravity-gradient); }
 .card.claude::before { background: var(--claude-gradient); }
+.card.codex::before { background: var(--openai-gradient); }
 
 .card-header {
   display: flex;
@@ -396,6 +401,15 @@ body {
   border-radius: 6px;
   font-size: 0.7rem;
   font-weight: 500;
+}
+
+.model-tag.codex {
+  background: rgba(16, 163, 127, 0.1);
+  color: #10a37f;
+}
+
+.daily-table .cost.codex {
+  color: #10a37f;
 }
 
 /* Overview section */
