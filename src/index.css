@@ -294,6 +294,7 @@ body {
 
 .progress-bar.antigravity { background: var(--antigravity-gradient); }
 .progress-bar.claude { background: var(--claude-gradient); }
+.progress-bar.codex { background: var(--openai-gradient); }
 
 .quota-labels {
   display: flex;
@@ -521,6 +522,59 @@ body {
 
 .footer a:hover {
   color: #aaa;
+}
+
+/* Budget Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-card {
+  background: rgba(25, 25, 35, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 28px;
+  width: 420px;
+  max-width: 90vw;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-card h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.budget-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.budget-field input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.budget-field input:focus {
+  border-color: rgba(217, 119, 6, 0.5);
 }
 
 /* Responsive */

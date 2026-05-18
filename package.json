@@ -16,7 +16,11 @@
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.14.0",
     "react": "^19.2.5",
-    "react-dom": "^19.2.5"
+    "react-dom": "^19.2.5",
+    "@github/copilot": "^0.2.9",
+    "antigravity-usage": "^0.2.9",
+    "ccusage": "^0.2.9",
+    "@openai/codex": "^0.2.9"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

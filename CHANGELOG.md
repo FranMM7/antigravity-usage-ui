@@ -2,6 +2,27 @@
 
 All notable changes to the **AI Usage Dashboard** will be documented in this file.
 
+## [0.5.0] - 2026-05-18
+
+### Added
+- **Monthly Budget Tracking** — Claude Code and Codex tabs now show a "Monthly Budget" card at the top, matching Antigravity's quota-card pattern. Displays remaining spend, a progress bar, and an over-budget warning when the limit is exceeded.
+- **Combined Monthly Spend** — Overview tab gains a new card showing the combined Claude + Codex spend this month vs. total configured budget, with a gradient progress bar.
+- **Budget Settings Modal** — New ⚙ Budget button in the header opens a modal to set monthly USD limits per provider. Values persist to `config.json` via a new `POST /api/config` endpoint.
+- **One-click Launchers** — Three new launcher files for non-technical users:
+  - `launch.js` — Cross-platform Node.js launcher (auto-installs deps, opens browser)
+  - `start-dashboard.bat` — Windows double-click launcher
+  - `start-dashboard.command` — macOS double-click launcher
+- **`config.json`** — New file storing configurable monthly budgets (`claudeBudget`, `codexBudget`).
+- **`GET /api/config`** and **`POST /api/config`** endpoints for reading and saving budget settings.
+
+### Changed
+- **`/api/all` runs in parallel** — Switched from sequential `await` to `Promise.allSettled`, reducing worst-case response time from ~150s to ~60s. One failing provider no longer blocks the others.
+- **`/api/all` response** now includes a `config` field with the current budget settings.
+- **README** fully rewritten with supported/unsupported feature tables, one-click launch instructions, API endpoint reference, and documentation on why Claude.ai session limits cannot be retrieved programmatically.
+
+### Documented as Not Supported
+- **Claude.ai session limits** (current session %, weekly model quotas, reset timers) — Anthropic has no public API for this data and unofficial cookie-based clients are now blocked. Tracked on roadmap pending an official Anthropic API.
+
 ## [0.4.0] - 2026-05-08
 
 ### Added
